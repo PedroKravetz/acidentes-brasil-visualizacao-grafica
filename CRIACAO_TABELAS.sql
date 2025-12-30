@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS public.tcc_2355981_teste
     uop text,
     latitude_double double precision,
     longitude_double double precision,
-	gis geography,
+	gis geometry(Point, 4326),
 	primary key(id)
 );
 
@@ -57,10 +57,10 @@ create table public.tcc_2355981_dim_tipo_pista(
 	primary key(ID_tipo_pista)
 );
 
-create table public.tcc_2355981_dim_condicao_meteorologica(
-	ID_condicao_meteorologica serial,
-	condicao_meteorologica text unique,
-	primary key(ID_condicao_meteorologica)
+create table public.tcc_2355981_dim_condicao_metereologica(
+	ID_condicao_metereologica serial,
+	condicao_metereologica text unique,
+	primary key(ID_condicao_metereologica)
 );
 
 create table public.tcc_2355981_dim_data(
@@ -84,6 +84,8 @@ create table public.tcc_2355981_dim_localidade(
 	municipio text,
 	br int,
 	km text,
+	latitude double precision,
+	longitude double precision,
     gis geography,
 	primary key(ID_localidade)
 );
@@ -92,7 +94,7 @@ create table public.tcc_2355981_fato_acidentes(
 	ID_tipo_acidente int references tcc_2355981_dim_tipo_acidente(ID_tipo_acidente),
 	ID_causa_acidente int references tcc_2355981_dim_causa_acidente(ID_causa_acidente),
 	ID_tipo_pista int references tcc_2355981_dim_tipo_pista(ID_tipo_pista),
-	ID_condicao_meteorologica int references tcc_2355981_dim_condicao_meteorologica(ID_condicao_meteorologica),
+	ID_condicao_metereologica int references tcc_2355981_dim_condicao_metereologica(ID_condicao_metereologica),
 	ID_data int references tcc_2355981_dim_data(ID_data),
 	ID_hora int references tcc_2355981_dim_hora(ID_hora),
 	ID_localidade int references tcc_2355981_dim_localidade(ID_localidade),
@@ -106,7 +108,7 @@ create table public.tcc_2355981_fato_acidentes(
 	primary key(ID_tipo_acidente,
 	ID_causa_acidente,
 	ID_tipo_pista,
-	ID_condicao_meteorologica,
+	ID_condicao_metereologica,
 	ID_data,
 	ID_hora,
 	ID_localidade)

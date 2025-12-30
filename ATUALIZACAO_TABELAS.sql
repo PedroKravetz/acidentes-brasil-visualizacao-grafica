@@ -3,10 +3,10 @@ SET
     latitude_double = CAST(REPLACE(latitude, ',', '.') AS double precision),
     longitude_double = CAST(REPLACE(longitude, ',', '.') AS double precision);
 
-CREATE INDEX idx_tcc_lat_lon ON public.tcc_2355981_teste (latitude_double, longitude_double);
+CREATE INDEX IF NOT EXISTS idx_2355981_tcc_lat_lon ON public.tcc_2355981_teste (latitude_double, longitude_double);
 
 UPDATE public.tcc_2355981_teste
-SET gis = ST_SetSRID(ST_MakePoint(longitude_double, latitude_double), 4326)
+SET gis = ST_MakePoint(longitude_double, latitude_double)
 WHERE longitude_double >=-180 AND longitude_double <=180 AND latitude_double >=-90 AND latitude_double <=90; 
 
 select id from tcc_2355981_teste
@@ -16,75 +16,75 @@ order by id;
 select count(*) from tcc_2355981_teste
 WHERE longitude_double <-180 or longitude_double >180 or latitude_double <-90 or latitude_double >90;
 
-CREATE INDEX idx_teste_tipo_acidente ON public.tcc_2355981_teste (tipo_acidente);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_tipo_acidente ON public.tcc_2355981_teste (tipo_acidente);
 
 INSERT INTO public.tcc_2355981_dim_tipo_acidente (tipo_acidente)
 SELECT DISTINCT tipo_acidente
 FROM public.tcc_2355981_teste
 WHERE gis IS NOT NULL AND tipo_acidente IS NOT NULL;
 
-CREATE INDEX idx_teste_causa_acidente ON public.tcc_2355981_teste (causa_acidente);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_causa_acidente ON public.tcc_2355981_teste (causa_acidente);
 
 INSERT INTO public.tcc_2355981_dim_causa_acidente (causa_acidente)
 SELECT DISTINCT causa_acidente
 FROM public.tcc_2355981_teste
 WHERE gis IS NOT NULL;
 
-CREATE INDEX idx_teste_causa_acidente ON public.tcc_2355981_teste (causa_acidente);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_dim_causa_acidente ON public.tcc_2355981_dim_causa_acidente (causa_acidente);
 
-CREATE INDEX idx_teste_composito_pista ON public.tcc_2355981_teste (tipo_pista, tracado_via, uso_solo, sentido_via);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_composito_pista ON public.tcc_2355981_teste (tipo_pista, tracado_via, uso_solo, sentido_via);
 
 INSERT INTO public.tcc_2355981_dim_tipo_pista (tipo_pista,tracado_via,uso_solo,sentido_via)
 SELECT DISTINCT tipo_pista,tracado_via,uso_solo,sentido_via
 FROM public.tcc_2355981_teste
 WHERE gis IS NOT NULL;
 
-CREATE INDEX idx_dim_tipo_pista_composito ON public.tcc_2355981_dim_tipo_pista (tipo_pista, tracado_via, uso_solo, sentido_via);
+CREATE INDEX IF NOT EXISTS idx_2355981_dim_tipo_pista_composito ON public.tcc_2355981_dim_tipo_pista (tipo_pista, tracado_via, uso_solo, sentido_via);
 
-CREATE INDEX idx_teste_condicao_metereologica ON public.tcc_2355981_teste (condicao_metereologica);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_condicao_metereologica ON public.tcc_2355981_teste (condicao_metereologica);
 
-INSERT INTO public.tcc_2355981_dim_condicao_meteorologica(condicao_meteorologica)
+INSERT INTO public.tcc_2355981_dim_condicao_metereologica(condicao_metereologica)
 SELECT DISTINCT condicao_metereologica
 FROM public.tcc_2355981_teste
 WHERE gis IS NOT NULL;
 
-CREATE INDEX idx_condicao_metereologica ON public.tcc_2355981_dim_condicao_meteorologica (condicao_metereologica);
+CREATE INDEX IF NOT EXISTS idx_2355981_condicao_metereologica ON public.tcc_2355981_dim_condicao_metereologica (condicao_metereologica);
 
-CREATE INDEX idx_teste_fase_dia ON public.tcc_2355981_teste (horario,fase_dia);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_fase_dia ON public.tcc_2355981_teste (horario,fase_dia);
 
 INSERT INTO public.tcc_2355981_dim_hora(hora,minuto,fase_dia)
 SELECT DISTINCT EXTRACT(HOUR FROM horario) AS hora, EXTRACT(MINUTE FROM horario) AS minuto,fase_dia
 FROM public.tcc_2355981_teste
 WHERE gis IS NOT NULL;
 
-CREATE INDEX idx_dim_hora_composito ON public.tcc_2355981_dim_hora (hora, minuto, fase_dia);
+CREATE INDEX IF NOT EXISTS idx_2355981_dim_hora_composito ON public.tcc_2355981_dim_hora (hora, minuto, fase_dia);
 
-CREATE INDEX idx_teste_composito_localidade ON public.tcc_2355981_teste (uf, municipio, br, km);
-CREATE INDEX idx_teste_gis ON public.tcc_2355981_teste USING GIST (gis);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_composito_localidade ON public.tcc_2355981_teste (uf, municipio, br, km, latitude_double, longitude_double);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_gis ON public.tcc_2355981_teste USING GIST (gis);
 
-INSERT INTO public.tcc_2355981_dim_localidade(uf,municipio,br,km,gis)
-SELECT DISTINCT uf,municipio,br,km,gis
+INSERT INTO public.tcc_2355981_dim_localidade(uf,municipio,br,km,latitude,longitude,gis)
+SELECT DISTINCT uf,municipio,br,km,latitude_double,longitude_double,gis
 FROM public.tcc_2355981_teste
 WHERE gis IS NOT NULL;
 
-CREATE INDEX idx_dim_localidade_composito ON public.tcc_2355981_dim_localidade (uf, municipio, br, km);
-CREATE INDEX idx_dim_localidade_gis ON public.tcc_2355981_dim_localidade USING GIST (gis);
+CREATE INDEX IF NOT EXISTS idx_2355981_dim_localidade_composito ON public.tcc_2355981_dim_localidade (uf, municipio, br, km);
+CREATE INDEX IF NOT EXISTS idx_2355981_dim_localidade_gis ON public.tcc_2355981_dim_localidade USING GIST (gis);
 
-CREATE INDEX idx_teste_data_inversa ON public.tcc_2355981_teste (data_inversa, dia_semana);
+CREATE INDEX IF NOT EXISTS idx_2355981_teste_data_inversa ON public.tcc_2355981_teste (data_inversa, dia_semana);
 
 INSERT INTO public.tcc_2355981_dim_data(data, dia_semana)
 SELECT DISTINCT data_inversa, dia_semana
 FROM public.tcc_2355981_teste
 WHERE gis IS NOT NULL;
 
-CREATE INDEX idx_dim_data_data ON public.tcc_2355981_dim_data (data);
+CREATE INDEX IF NOT EXISTS idx_2355981_dim_data_data ON public.tcc_2355981_dim_data (data);
 
 -- Descobrir registros duplicados ou inconsistentes
 SELECT
         d_ta.id_tipo_acidente,
         d_ca.id_causa_acidente,
         d_tp.id_tipo_pista,
-        d_cm.id_condicao_meteorologica,
+        d_cm.id_condicao_metereologica,
         d_dt.id_data,
         d_hr.id_hora,
         d_lc.id_localidade, count(*)
@@ -94,8 +94,8 @@ SELECT
             ON t.tipo_acidente = d_ta.tipo_acidente
         INNER JOIN public.tcc_2355981_dim_causa_acidente AS d_ca
             ON t.causa_acidente = d_ca.causa_acidente
-        INNER JOIN public.tcc_2355981_dim_condicao_meteorologica AS d_cm
-            ON t.condicao_metereologica = d_cm.condicao_meteorologica
+        INNER JOIN public.tcc_2355981_dim_condicao_metereologica AS d_cm
+            ON t.condicao_metereologica = d_cm.condicao_metereologica
         INNER JOIN public.tcc_2355981_dim_data AS d_dt
             ON t.data_inversa = d_dt.data
         INNER JOIN public.tcc_2355981_dim_tipo_pista AS d_tp
@@ -119,7 +119,7 @@ SELECT
         d_ta.id_tipo_acidente,
         d_ca.id_causa_acidente,
         d_tp.id_tipo_pista,
-        d_cm.id_condicao_meteorologica,
+        d_cm.id_condicao_metereologica,
         d_dt.id_data,
         d_hr.id_hora,
         d_lc.id_localidade
@@ -134,7 +134,7 @@ INSERT INTO public.tcc_2355981_fato_acidentes (
     id_tipo_acidente,
     id_causa_acidente,
     id_tipo_pista,
-    id_condicao_meteorologica,
+    id_condicao_metereologica,
     id_data,
     id_hora,
     id_localidade,
@@ -150,7 +150,7 @@ SELECT
     d_ta.id_tipo_acidente,
     d_ca.id_causa_acidente,
     d_tp.id_tipo_pista,
-    d_cm.id_condicao_meteorologica,
+    d_cm.id_condicao_metereologica,
     d_dt.id_data,
     d_hr.id_hora,
     d_lc.id_localidade,
@@ -167,8 +167,8 @@ FROM
         ON t.tipo_acidente = d_ta.tipo_acidente
     INNER JOIN public.tcc_2355981_dim_causa_acidente AS d_ca
         ON t.causa_acidente = d_ca.causa_acidente
-    INNER JOIN public.tcc_2355981_dim_condicao_meteorologica AS d_cm
-        ON t.condicao_metereologica = d_cm.condicao_meteorologica
+    INNER JOIN public.tcc_2355981_dim_condicao_metereologica AS d_cm
+        ON t.condicao_metereologica = d_cm.condicao_metereologica
     INNER JOIN public.tcc_2355981_dim_data AS d_dt
         ON t.data_inversa = d_dt.data
     INNER JOIN public.tcc_2355981_dim_tipo_pista AS d_tp
@@ -203,7 +203,7 @@ SELECT
     d_tp.tracado_via,
     d_tp.uso_solo,
     d_tp.sentido_via,
-    d_cm.condicao_meteorologica,
+    d_cm.condicao_metereologica,
     d_dt.data,
     d_dt.dia_semana,
     d_hr.hora,
@@ -229,8 +229,8 @@ FROM
         ON f.id_causa_acidente = d_ca.id_causa_acidente
     INNER JOIN public.tcc_2355981_dim_tipo_pista AS d_tp
         ON f.id_tipo_pista = d_tp.id_tipo_pista
-    INNER JOIN public.tcc_2355981_dim_condicao_meteorologica AS d_cm
-        ON f.id_condicao_meteorologica = d_cm.id_condicao_meteorologica
+    INNER JOIN public.tcc_2355981_dim_condicao_metereologica AS d_cm
+        ON f.id_condicao_metereologica = d_cm.id_condicao_metereologica
     INNER JOIN public.tcc_2355981_dim_data AS d_dt
         ON f.id_data = d_dt.id_data
     INNER JOIN public.tcc_2355981_dim_hora AS d_hr
@@ -238,7 +238,7 @@ FROM
     INNER JOIN public.tcc_2355981_dim_localidade AS d_lc
         ON f.id_localidade = d_lc.id_localidade;
 
-CREATE INDEX idx_vw_relatorio_acidentes_composito
+CREATE INDEX IF NOT EXISTS idx_2355981_vw_relatorio_acidentes_composito
 ON public.vw_relatorio_acidentes (
     tipo_acidente,
     causa_acidente,
@@ -246,7 +246,7 @@ ON public.vw_relatorio_acidentes (
     tracado_via,
     uso_solo,
     sentido_via,
-    condicao_meteorologica,
+    condicao_metereologica,
     data,
     dia_semana,
     hora,
